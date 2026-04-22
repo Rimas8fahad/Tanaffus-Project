@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنفس - متابعة مرضى الربو</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="loginScreen" class="screen active">
+        <div class="login-box">
+
+            <div style="text-align:center; margin-bottom:25px;">
+                <div style="font-size:50px;">🌬️</div>
+                <h1 style="color:#2196F3; font-size:28px; margin-top:5px;">تنفّس</h1>
+                <p style="color:#888; font-size:13px; margin-top:5px;">نظام متابعة مرضى الربو</p>
+            </div>
+            <div style="display:flex; border-bottom:2px solid #eee; margin-bottom:20px;">
+                <button class="tab-btn active" id="tab1" onclick="showTab('login')">تسجيل الدخول</button>
+                <button class="tab-btn" id="tab2" onclick="showTab('register')">حساب جديد</button>
+            </div>
+            <div id="loginForm">
+                <div class="field">
+                    <label>البريد الالكتروني</label>
+                    <input type="email" id="loginEmail" placeholder="example@email.com" dir="ltr">
+                </div>
+                <div class="field">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" dir="ltr">
+                </div>
+                <button class="main-btn" onclick="login()">دخول</button>
+                <button class="demo-btn" onclick="demoLogin()">🔍 تجربة بدون حساب</button>
+            </div>
+            <div id="registerForm" style="display:none;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="field">
+                        <label>الاسم الاول *</label>
+                        <input type="text" id="regFirst" placeholder="الاسم">
+                    </div>
+                    <div class="field">
+                        <label>الاسم الاخير</label>
+                        <input type="text" id="regLast" placeholder="اللقب">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>البريد الالكتروني *</label>
+                    <input type="email" id="regEmail" placeholder="example@email.com" dir="ltr">
+                </div>
+                <div class="field">
+                    <label>كلمة المرور * (6 احرف على الاقل)</label>
+                    <input type="password" id="regPass" placeholder="••••••••" dir="ltr">
+                </div>
+                <button class="main-btn" onclick="register()">انشاء حساب</button>
+            </div>
+
+        </div>
+    </div>
+    <div id="profileScreen" class="screen">
+        <div class="setup-box">
+
+            <div style="text-align:center; margin-bottom:20px;">
+                <h2 style="color:#2196F3;">👤 ملفك الصحي</h2>
+                <p style="color:#888; font-size:13px;">نحتاج بعض معلوماتك الصحية عشان نعطيك نتائج دقيقة</p>
+            </div>
+            <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:25px;">
+                <div class="step-dot active" id="s1">1</div>
+                <div style="width:35px; height:2px; background:#ddd;"></div>
+                <div class="step-dot" id="s2">2</div>
+                <div style="width:35px; height:2px; background:#ddd;"></div>
+                <div class="step-dot" id="s3">3</div>
+            </div>
+            <div id="step1">
+                <h3 style="color:#555; margin-bottom:15px;">📋 المعلومات الاساسية</h3>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="field">
+                        <label>العمر *</label>
+                        <input type="number" id="age" placeholder="مثال: 25" min="1" max="120">
+                    </div>
+                    <div class="field">
+                        <label>الجنس</label>
+                        <select id="gender">
+            <option value="">اختر</option>
+            <option value="male">ذكر</option>
+            <option value="female">انثى</option>
+          </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>شدة الربو *</label>
+                    <p style="font-size:12px; color:#aaa; margin-bottom:8px;">اختر الوصف الاقرب لحالتك</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                        <div class="sev-card" onclick="pickSev('mild', this)">
+                            <div>🟢</div>
+                            <div style="margin-top:4px; font-size:13px;">خفيف</div>
+                        </div>
+                        <div class="sev-card" onclick="pickSev('moderate', this)">
+                            <div>🟡</div>
+                            <div style="margin-top:4px; font-size:13px;">متوسط</div>
+                        </div>
+                        <div class="sev-card" onclick="pickSev('severe', this)">
+                            <div>🔴</div>
+                            <div style="margin-top:4px; font-size:13px;">شديد</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="main-btn" onclick="goStep(2)" style="margin-top:10px;">التالي ←</button>
+            </div>
+
+            <!-- خطوة 2: المحفزات -->
+            <div id="step2" style="display:none;">
+                <h3 style="color:#555; margin-bottom:15px;">⚡ المحفزات والادوية</h3>
+
+                <div class="field">
+                    <label>ايش يسبب لك نوبة الربو؟ (اختر اكثر من واحد)</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="dust">الغبار</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="pollen">حبوب اللقاح</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="smoke">الدخان</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="cold">البرد</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="humidity">الرطوبة</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="exercise">الرياضة</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="pets">الحيوانات</span>
+                        <span class="trigger-chip" onclick="toggleTrigger(this)" data-val="pollution">التلوث</span>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:15px;">
+                    <label>الادوية اللي تستخدمها (اختياري)</label>
+                    <input type="text" id="meds" placeholder="مثال: Salbutamol, Fluticasone">
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button class="back-btn" onclick="goStep(1)">← رجوع</button>
+                    <button class="main-btn" onclick="goStep(3)" style="flex:1;">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- خطوة 3: المدينة -->
+            <div id="step3" style="display:none;">
+                <h3 style="color:#555; margin-bottom:15px;">📍 مدينتك</h3>
+
+                <div class="field">
+                    <label>اسم المدينة *</label>
+                    <input type="text" id="profileCity" placeholder="مثال: الرياض، القاهرة، دبي...">
+                </div>
+
+                <div style="margin-bottom:15px;">
+                    <p style="font-size:12px; color:#aaa; margin-bottom:8px;">او اختر من القائمة:</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:7px;">
+                        <span class="city-quick" onclick="document.getElementById('profileCity').value=this.innerText">الرياض</span>
+                        <span class="city-quick" onclick="document.getElementById('profileCity').value=this.innerText">جدة</span>
+                        <span class="city-quick" onclick="document.getElementById('profileCity').value=this.innerText">القاهرة</span>
+                        <span class="city-quick" onclick="document.getElementById('profileCity').value=this.innerText">دبي</span>
+                        <span class="city-quick" onclick="document.getElementById('profileCity').value=this.innerText">الكويت</span>
+                        <span class="city-quick" onclick="document.getElementById('profileCity').value=this.innerText">عمان</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <button class="back-btn" onclick="goStep(2)">← رجوع</button>
+                    <button class="main-btn" onclick="saveProfile()" style="flex:1;">حفظ والبدء 🎉</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div id="mainScreen" class="screen">
+        <div class="sidebar" id="sidebar">
+            <div style="padding:18px; border-bottom:1px solid #e3f2fd; background:#f8f9ff;">
+                <h2 style="color:#2196F3; font-size:20px; margin:0;">🌬️ تنفّس</h2>
+                <p style="color:#aaa; font-size:11px; margin-top:3px;">متابعة مرضى الربو</p>
+            </div>
+
+            <ul style="list-style:none; padding:12px; margin:0;">
+                <li class="nav-link active" onclick="openPage('dashboard')">
+                    🏠 الرئيسية
+                </li>
+                <li class="nav-link" onclick="openPage('alerts')">
+                    🔔 التنبيهات
+                    <span id="alertCount" style="background:#f44336; color:white; border-radius:10px; padding:1px 6px; font-size:11px; display:none; margin-right:auto;">0</span>
+                </li>
+                <li class="nav-link" onclick="openPage('myprofile')">👤 ملفي الصحي</li>
+                <li class="nav-link" onclick="openPage('tips')">💡 نصائح صحية</li>
+            </ul>
+
+            <div style="position:absolute; bottom:20px; padding:0 12px; width:100%; box-sizing:border-box;">
+                <button onclick="logout()" style="width:100%; padding:10px; background:#fff5f5; color:#f44336; border:1px solid #ffcdd2; border-radius:8px; cursor:pointer; font-family:Cairo,sans-serif; font-size:13px;">
+        🚪 تسجيل الخروج
+      </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="top-header">
+                <button onclick="toggleMenu()" id="menuBtn" style="background:none; border:none; font-size:22px; cursor:pointer; display:none;">☰</button>
+                <div id="welcomeMsg" style="font-weight:700; font-size:15px;">مرحبا!</div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="clockDisplay" style="color:#888; font-size:13px;"></span>
+                    <div id="userCircle" style="width:34px; height:34px; border-radius:50%; background:#2196F3; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px;">م</div>
+                </div>
+            </div>
+            <div id="page-dashboard" class="page active" style="padding:20px;">
+
+                <h2 style="margin-bottom:4px;">لوحة المتابعة</h2>
+                <p style="color:#888; font-size:13px; margin-bottom:20px;">ابحث عن مدينتك وشوف مستوى الخطر لمرضى الربو</p>
+
+                <!-- بحث -->
+                <div class="card" style="margin-bottom:18px;">
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="citySearch" placeholder="🔍 اكتب اسم المدينة..." style="flex:1; padding:11px 13px; border:1px solid #ddd; border-radius:8px; font-family:Cairo,sans-serif; font-size:14px; outline:none;">
+                        <button onclick="startAnalysis()" style="padding:11px 18px; background:#2196F3; color:white; border:none; border-radius:8px; cursor:pointer; font-family:Cairo,sans-serif; font-weight:700; font-size:14px;">تحليل</button>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:12px;">
+                        <span class="city-quick" onclick="quickSearch('الرياض')">الرياض</span>
+                        <span class="city-quick" onclick="quickSearch('جدة')">جدة</span>
+                        <span class="city-quick" onclick="quickSearch('القاهرة')">القاهرة</span>
+                        <span class="city-quick" onclick="quickSearch('دبي')">دبي</span>
+                        <span class="city-quick" onclick="quickSearch('الكويت')">الكويت</span>
+                        <span class="city-quick" onclick="quickSearch('بغداد')">بغداد</span>
+                    </div>
+                </div>
+                <div id="loadingDiv" style="display:none; text-align:center; padding:50px 20px;">
+                    <div style="font-size:45px; animation:spin 1.5s linear infinite; display:inline-block;">⏳</div>
+                    <p style="color:#888; margin-top:12px;">جاري جلب البيانات من الانترنت...</p>
+                    <p style="color:#bbb; font-size:12px; margin-top:5px;">هذا قد يأخذ بضع ثواني</p>
+                </div>
+                <div id="resultsDiv" style="display:none;">
+                    <div class="card" id="riskCard" style="margin-bottom:15px; transition:background 0.5s;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+                            <div>
+                                <div id="cityName" style="font-size:18px; font-weight:700; color:#333;"></div>
+                                <div id="analysisTime" style="color:#aaa; font-size:12px; margin-top:3px;"></div>
+                            </div>
+                            <div style="font-size:48px; line-height:1;" id="riskEmoji">🟢</div>
+                        </div>
+
+                        <div style="text-align:center; margin:15px 0;">
+                            <div id="riskText" style="font-size:26px; font-weight:700;">منخفض</div>
+                            <div style="color:#888; font-size:13px; margin-top:3px;">مستوى خطر الربو</div>
+                        </div>
+                        <div style="background:#f0f0f0; border-radius:8px; height:13px; overflow:hidden; margin-bottom:6px;">
+                            <div id="riskBar" style="height:100%; width:0%; border-radius:8px; transition:width 1.2s ease; background:#4CAF50;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:11px; color:#aaa; margin-bottom:8px;">
+                            <span>منخفض</span><span>متوسط</span><span>مرتفع</span>
+                        </div>
+                        <div style="text-align:center; font-size:13px; color:#666;">
+                            درجة الخطر: <span id="riskNum" style="font-size:24px; font-weight:700; color:#2196F3;">0</span>/100
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:13px; margin-bottom:15px;">
+
+                        <div class="card">
+                            <h4 style="color:#555; margin-bottom:12px; font-size:14px;">☁️ بيانات الطقس</h4>
+                            <div class="info-row">
+                                <span>🌡️ الحرارة</span>
+                                <strong id="tempShow">--</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>💧 الرطوبة</span>
+                                <strong id="humShow">--</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>💨 الرياح</span>
+                                <strong id="windShow">--</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>☁️ الحالة</span>
+                                <strong id="condShow">--</strong>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h4 style="color:#555; margin-bottom:12px; font-size:14px;">🌫️ جودة الهواء</h4>
+                            <div style="text-align:center; margin-bottom:12px;">
+                                <div id="aqiCircle" style="width:68px; height:68px; border-radius:50%; border:3px solid #ccc; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto; transition:border-color 0.5s;">
+                                    <span id="aqiNum" style="font-size:19px; font-weight:700; color:#555;">--</span>
+                                    <span style="font-size:10px; color:#aaa;">AQI</span>
+                                </div>
+                                <div id="aqiLabel" style="margin-top:7px; font-size:12px; font-weight:600; color:#555;">--</div>
+                            </div>
+                            <div class="info-row">
+                                <span>PM2.5</span>
+                                <strong id="pm25Show">--</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>PM10</span>
+                                <strong id="pm10Show">--</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="card" style="margin-bottom:15px;">
+                        <h4 style="color:#555; margin-bottom:12px; font-size:14px;">💡 نصائح لك الان</h4>
+                        <div id="tipsBox"></div>
+                    </div>
+
+                    <div id="alertBox" style="display:none; margin-bottom:10px;">
+                        <div style="background:#fff3e0; border:1px solid #ffb74d; border-radius:10px; padding:13px; margin-bottom:10px; font-size:14px;">
+                            ⚠️ <strong>تنبيه:</strong> مستوى الخطر مرتفع في مدينتك اليوم. هل تريد حفظ تنبيه؟
+                        </div>
+                        <button onclick="saveAlert()" style="width:100%; padding:13px; background:#f44336; color:white; border:none; border-radius:8px; cursor:pointer; font-family:Cairo,sans-serif; font-size:15px; font-weight:700;">
+            🔔 حفظ التنبيه
+          </button>
+                    </div>
+
+                    <div id="savedMsg" style="display:none; background:#e8f5e9; border:1px solid #81c784; border-radius:10px; padding:13px; text-align:center; color:#2e7d32; font-weight:700;">
+                        ✅ تم حفظ التنبيه في سجلك
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="page-alerts" class="page" style="padding:20px;">
+                <h2 style="margin-bottom:4px;">سجل التنبيهات</h2>
+                <p style="color:#888; font-size:13px; margin-bottom:20px;">التنبيهات اللي حفظتها من قبل</p>
+                <div id="alertsStats" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px;"></div>
+                <div id="alertsList"></div>
+            </div>
+
+            <div id="page-myprofile" class="page" style="padding:20px;">
+                <h2 style="margin-bottom:4px;">ملفي الصحي</h2>
+                <p style="color:#888; font-size:13px; margin-bottom:20px;">معلوماتك الشخصية والصحية</p>
+                <div class="card" id="profileInfo" style="margin-bottom:15px;"></div>
+                <button onclick="editMyProfile()" style="padding:11px 18px; background:#f5f5f5; color:#555; border:1px solid #ddd; border-radius:8px; cursor:pointer; font-family:Cairo,sans-serif; font-size:14px;">
+        ✏️ تعديل الملف
+      </button>
+            </div>
+            <div id="page-tips" class="page" style="padding:20px;">
+                <h2 style="margin-bottom:4px;">نصائح صحية</h2>
+                <p style="color:#888; font-size:13px; margin-bottom:20px;">ارشادات مهمة لمرضى الربو</p>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px,1fr)); gap:15px;">
+
+                    <div class="card">
+                        <div style="font-size:32px; margin-bottom:10px;">🏠</div>
+                        <h4 style="color:#2196F3; margin-bottom:8px;">نصائح في المنزل</h4>
+                        <p style="color:#666; font-size:13px; line-height:1.8;">
+                            اغلق النوافذ في ايام التلوث. استخدم مكيف مع فلتر هواء. نظف المنزل بانتظام. تجنب السجاد والستائر السميكة لانها تجمع الغبار.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size:32px; margin-bottom:10px;">☀️</div>
+                        <h4 style="color:#2196F3; margin-bottom:8px;">في الطقس الحار</h4>
+                        <p style="color:#666; font-size:13px; line-height:1.8;">
+                            تجنب الخروج وقت الظهر. اشرب ماء كثير. الحرارة الزيادة تجعل التنفس اصعب. احمل جهاز الاستنشاق دايما.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size:32px; margin-bottom:10px;">🌫️</div>
+                        <h4 style="color:#2196F3; margin-bottom:8px;">ايام التلوث والغبار</h4>
+                        <p style="color:#666; font-size:13px; line-height:1.8;">
+                            ابقى في البيت قدر الامكان. لو خرجت لبس كمامة N95. تجنب الرياضة الخارجية تماما في هذي الايام.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size:32px; margin-bottom:10px;">💊</div>
+                        <h4 style="color:#2196F3; margin-bottom:8px;">الادوية المنتظمة</h4>
+                        <p style="color:#666; font-size:13px; line-height:1.8;">
+                            لا تنسى دواءك اليومي حتى لو حسيت بتحسن. راجع طبيبك كل فترة. اخبره باي تغيير في اعراضك.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size:32px; margin-bottom:10px;">🏃</div>
+                        <h4 style="color:#2196F3; margin-bottom:8px;">ممارسة الرياضة</h4>
+                        <p style="color:#666; font-size:13px; line-height:1.8;">
+                            السباحة من افضل الرياضات لمرضى الربو. ابدا ببطء وسخن جيدا. تجنب الرياضة في الهواء البارد او الملوث.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-size:32px; margin-bottom:10px;">😴</div>
+                        <h4 style="color:#2196F3; margin-bottom:8px;">نصائح النوم</h4>
+                        <p style="color:#666; font-size:13px; line-height:1.8;">
+                            ارفع المخدة شوي. استخدم اغطية مضادة للغبار. حافظ على رطوبة الغرفة بين 30 الى 50 بالمية.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div id="toastMsg" style="position:fixed; bottom:25px; left:50%; transform:translateX(-50%) translateY(120px); background:#323232; color:white; padding:12px 22px; border-radius:25px; font-size:14px; z-index:9999; transition:transform 0.3s ease; white-space:nowrap; font-family:Cairo,sans-serif;">رسالة</div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
